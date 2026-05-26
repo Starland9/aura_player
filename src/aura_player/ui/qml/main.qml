@@ -90,18 +90,7 @@ Window {
         acceptedButtons: Qt.LeftButton
         cursorShape: Qt.SizeAllCursor
 
-        property point pressPos
-
-        onPressed: (mouse) => {
-            pressPos = Qt.point(mouse.x, mouse.y)
-            AppWindow.startDrag(mouse.x, mouse.y)
-        }
-        onPositionChanged: (mouse) => {
-            AppWindow.drag(
-                root.x + mouse.x - pressPos.x,
-                root.y + mouse.y - pressPos.y
-            )
-        }
+        onPressed: AppWindow.startSystemMove()
         onDoubleClicked: AppWindow.toggleMaximise()
     }
 

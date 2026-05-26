@@ -8,7 +8,7 @@ Wraps QQmlApplicationEngine to:
 
 from __future__ import annotations
 
-from PySide6.QtCore import QObject, QPoint, QSize, Qt, Slot
+from PySide6.QtCore import QObject, QSize, Qt, Slot
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow
 
@@ -20,7 +20,7 @@ class FramelessWindow(QObject):
 
     QML calls::
 
-        AppWindow.startDrag(mouseX, mouseY)   // begin window drag
+        AppWindow.startSystemMove()           // begin window drag
         AppWindow.minimise()
         AppWindow.toggleMaximise()
         AppWindow.close()
@@ -30,7 +30,6 @@ class FramelessWindow(QObject):
     def __init__(self, engine: QQmlApplicationEngine) -> None:
         super().__init__()
         self._engine = engine
-        self._drag_origin: QPoint | None = None
         self._window: QQuickWindow | None = None
 
         # Connect to objectCreated so we get the root window after QML loads
@@ -54,16 +53,11 @@ class FramelessWindow(QObject):
 
     # ── QML-callable slots ────────────────────────────────────────────────────
 
-    @Slot(int, int)
-    def startDrag(self, mouse_x: int, mouse_y: int) -> None:
-        """Record start position for manual window dragging."""
+    @Slot()
+    def startSystemMove(self) -> None:
+        """Delegate window dragging to the OS window manager (native, lag-free)."""
         if self._window:
-            self._drag_origin = self._window.position() - QPoint(mouse_x, mouse_y)
-
-    @Slot(int, int)
-    def drag(self, global_x: int, global_y: int) -> None:
-        if self._window and self._drag_origin:
-            self._window.setPosition(QPoint(global_x, global_y) + self._drag_origin)
+            self._window.startSystemMove()
 
     @Slot()
     def minimise(self) -> None:

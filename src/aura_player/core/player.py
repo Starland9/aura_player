@@ -106,7 +106,7 @@ class MpvObject(QQuickFramebufferObject):
 
     # ── QQuickFramebufferObject overrides ─────────────────────────────────────
     def createRenderer(self) -> MpvRenderer:  # type: ignore[override]
-        return MpvRenderer(self._mpv)
+        return MpvRenderer(self._mpv, self)
 
     # ── Public slots (callable from QML) ─────────────────────────────────────
     @Slot(str)
@@ -208,9 +208,10 @@ class MpvObject(QQuickFramebufferObject):
 class MpvRenderer(QQuickFramebufferObject.Renderer):
     """Render thread object: drives mpv's OpenGL rendering into a Qt FBO."""
 
-    def __init__(self, player: mpv.MPV) -> None:
+    def __init__(self, player: mpv.MPV, item: QQuickFramebufferObject) -> None:
         super().__init__()
         self._player = player
+        self._item = item
         self._ctx: mpv.MpvRenderContext | None = None
 
     def createFramebufferObject(self, size: Any) -> Any:  # type: ignore[override]
@@ -239,7 +240,7 @@ class MpvRenderer(QQuickFramebufferObject.Renderer):
             "opengl",
             opengl_init_params={"get_proc_address": self._proc_addr_fn},
         )
-        self._ctx.update_cb = self.update  # type: ignore[attr-defined]
+        self._ctx.update_cb = self._item.update  # schedule Qt Quick re-render
 
     def render(self) -> None:  # type: ignore[override]
         if self._ctx is None:
