@@ -36,6 +36,17 @@ from PySide6.QtQuick import QQuickFramebufferObject
 QML_IMPORT_NAME = "AuraPlayer.Core"
 QML_IMPORT_MAJOR_VERSION = 1
 
+# ── Pre-create the mpv instance at import time, BEFORE QGuiApplication is created.
+# libmpv must be initialized before Qt claims the X11/OpenGL display or it will crash.
+# Ensure C locale for mpv (libmpv checks LC_NUMERIC == "C" at init time).
+ctypes.CDLL(None).setlocale(1, b"C")  # LC_NUMERIC = 1
+_shared_mpv: mpv.MPV = mpv.MPV(
+    vo="libmpv",
+    hwdec="auto-safe",  # hardware decoding when available, safe fallback
+    keep_open=True,  # do not close after EOF
+    loop_playlist="no",
+)
+
 
 @QmlElement
 class MpvObject(QQuickFramebufferObject):
@@ -54,12 +65,8 @@ class MpvObject(QQuickFramebufferObject):
         super().__init__(parent)
         self.setMirrorVertically(True)  # libmpv renders upside-down relative to Qt
 
-        self._mpv = mpv.MPV(
-            vo="libmpv",
-            hwdec="auto-safe",  # hardware decoding when available
-            keep_open=True,  # do not close after EOF
-            loop_playlist="no",
-        )
+        # Reuse the module-level mpv instance (created before QGuiApplication).
+        self._mpv = _shared_mpv
 
         # Observe mpv properties → emit Qt signals
         @self._mpv.property_observer("time-pos")
@@ -218,15 +225,19 @@ class MpvRenderer(QQuickFramebufferObject.Renderer):
         if gl_ctx is None:
             return
 
-        # Expose the Qt OpenGL context's getProcAddress to mpv
-        def get_proc_address(name: bytes) -> int:
+        # MpvGlGetProcAddressFn = CFUNCTYPE(c_void_p, c_void_p, c_char_p)
+        # Signature: (ctx_unused: c_void_p, name: c_char_p) -> c_void_p
+        # Keep a reference to prevent GC of the ctypes callback.
+        def _get_proc_addr(_ctx: Any, name: bytes) -> int:
             addr = gl_ctx.getProcAddress(name)
             return ctypes.cast(addr, ctypes.c_void_p).value or 0  # type: ignore[arg-type]
+
+        self._proc_addr_fn = mpv.MpvGlGetProcAddressFn(_get_proc_addr)
 
         self._ctx = mpv.MpvRenderContext(
             self._player,
             "opengl",
-            opengl_init_params={"get_proc_address": get_proc_address},
+            opengl_init_params={"get_proc_address": self._proc_addr_fn},
         )
         self._ctx.update_cb = self.update  # type: ignore[attr-defined]
 

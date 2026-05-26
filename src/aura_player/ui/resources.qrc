@@ -1,0 +1,15 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/icons">
+    <file alias="folder.svg">icons/folder.svg</file>
+    <file alias="seek_back.svg">icons/seek_back.svg</file>
+    <file alias="seek_forward.svg">icons/seek_forward.svg</file>
+    <file alias="volume.svg">icons/volume.svg</file>
+    <file alias="lyrics.svg">icons/lyrics.svg</file>
+    <file alias="ai_sub.svg">icons/ai_sub.svg</file>
+    <file alias="fullscreen.svg">icons/fullscreen.svg</file>
+    <file alias="close.svg">icons/close.svg</file>
+    <file alias="minimise.svg">icons/minimise.svg</file>
+    <file alias="maximise.svg">icons/maximise.svg</file>
+  </qresource>
+</RCC>

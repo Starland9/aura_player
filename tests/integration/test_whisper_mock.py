@@ -53,7 +53,7 @@ def test_whisper_service_emits_subtitles_ready(tmp_path: Path, qtbot) -> None:
     fake_segment = FakeSegment(0.0, 1.0, "Bonjour")
     fake_info = MagicMock()
 
-    with patch("aura_player.ai.whisper_service.WhisperModel") as MockModel:  # type: ignore[import-untyped]
+    with patch("faster_whisper.WhisperModel") as MockModel:  # type: ignore[import-untyped]
         mock_instance = MagicMock()
         mock_instance.transcribe.return_value = ([fake_segment], fake_info)
         MockModel.return_value = mock_instance
