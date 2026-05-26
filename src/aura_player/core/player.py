@@ -25,6 +25,7 @@ import mpv
 from PySide6.QtCore import (
     Property,
     QObject,
+    Qt,
     QTimer,
     Signal,
     Slot,
@@ -60,10 +61,14 @@ class MpvObject(QQuickFramebufferObject):
     mediaLoaded = Signal(str)  # emitted when a new file is opened
     endOfFile = Signal()  # emitted when playback ends naturally
     frameReady = Signal(object)  # emitted with QImage for Ambilight analysis
+    _renderRequest = Signal()    # cross-thread bridge: mpv thread → GUI update()
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.setMirrorVertically(True)  # libmpv renders upside-down relative to Qt
+        # Connect the cross-thread render-request signal to update() on the GUI thread.
+        # mpv calls update_cb from its own thread; QueuedConnection posts to the event loop.
+        self._renderRequest.connect(self.update, Qt.ConnectionType.QueuedConnection)
 
         # Reuse the module-level mpv instance (created before QGuiApplication).
         self._mpv = _shared_mpv
@@ -240,7 +245,7 @@ class MpvRenderer(QQuickFramebufferObject.Renderer):
             "opengl",
             opengl_init_params={"get_proc_address": self._proc_addr_fn},
         )
-        self._ctx.update_cb = self._item.update  # schedule Qt Quick re-render
+        self._ctx.update_cb = self._item._renderRequest.emit  # thread-safe via QueuedConnection
 
     def render(self) -> None:  # type: ignore[override]
         if self._ctx is None:
