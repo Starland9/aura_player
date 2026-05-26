@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
 from aura_player.core.ambilight import extract_dominant_colors
 

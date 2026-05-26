@@ -5,10 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from aura_player.ai.whisper_service import WhisperService, _write_srt
-
 
 # ── _write_srt helper ─────────────────────────────────────────────────────────
 

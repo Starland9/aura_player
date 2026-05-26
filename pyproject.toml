@@ -56,7 +56,16 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "N", "B", "C4", "SIM", "TCH"]
-ignore = ["E501"]
+ignore = [
+    "E501",   # line too long (handled by formatter)
+    "N802",   # function name should be lowercase — Qt overrides are camelCase
+    "N815",   # mixedCase variable — PySide6 signals are camelCase
+    "N806",   # variable should be lowercase — Windows/platform constants
+    "B008",   # default argument is a function call — required by Qt (QModelIndex)
+    "TC002",  # third-party import in type-checking block — used at runtime
+    "TC003",  # stdlib import in type-checking block — used at runtime
+    "SIM108", # ternary operator — readability preference
+]
 
 [tool.ruff.lint.isort]
 known-first-party = ["aura_player"]

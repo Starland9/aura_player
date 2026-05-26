@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from aura_player.core.lyrics import LyricLine, parse_lrc
+from aura_player.core.lyrics import parse_lrc
 
 
 @pytest.fixture()

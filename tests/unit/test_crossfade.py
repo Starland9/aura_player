@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import pytest
-
 from aura_player.core.crossfade import (
-    crossfade_duration,
-    _MIN_CROSSFADE,
-    _MAX_CROSSFADE,
     _DEFAULT_CROSSFADE_DURATION,
+    _MAX_CROSSFADE,
+    _MIN_CROSSFADE,
+    crossfade_duration,
 )
 
 

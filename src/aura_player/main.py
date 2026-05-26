@@ -5,12 +5,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from PySide6.QtCore import QUrl
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
-from PySide6.QtCore import QUrl
 
-from aura_player.ui.app_window import FramelessWindow
 from aura_player.core.player import MpvObject
+from aura_player.ui.app_window import FramelessWindow
 
 
 def main() -> None:

@@ -13,15 +13,11 @@ Pipeline:
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
-from PySide6.QtCore import QObject, QThread, Signal, Slot
+from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtGui import QColor, QImage
-
-if TYPE_CHECKING:
-    pass
 
 # ── Tuning constants ──────────────────────────────────────────────────────────
 _THUMB_W = 64
@@ -96,8 +92,9 @@ def extract_album_art_colors(audio_path: str | Path) -> list[QColor]:
     """
     try:
         import io
-        from mutagen.id3 import ID3, APIC  # type: ignore[import-untyped]
-        from mutagen.flac import FLAC, Picture  # type: ignore[import-untyped]
+
+        from mutagen.flac import FLAC  # type: ignore[import-untyped]
+        from mutagen.id3 import APIC, ID3  # type: ignore[import-untyped]
         from PIL import Image
 
         path = Path(audio_path)

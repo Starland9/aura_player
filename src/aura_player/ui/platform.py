@@ -11,17 +11,15 @@ The window must already have Qt.FramelessWindowHint set before calling these.
 from __future__ import annotations
 
 import platform
-import sys
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication
 
 if TYPE_CHECKING:
     from PySide6.QtQuick import QQuickWindow
 
 
-def apply_platform_effect(window: "QQuickWindow") -> str:
+def apply_platform_effect(window: QQuickWindow) -> str:
     """Apply the best available transparency effect to *window*.
 
     Returns a string describing which effect was applied, for logging.
@@ -38,11 +36,10 @@ def apply_platform_effect(window: "QQuickWindow") -> str:
 # ── Windows 11 — Mica ────────────────────────────────────────────────────────
 
 
-def _apply_mica(window: "QQuickWindow") -> str:
+def _apply_mica(window: QQuickWindow) -> str:
     """Enable DWM Mica effect on Windows 11 22H2+ (build ≥ 22621)."""
     try:
         import ctypes
-        import ctypes.wintypes as wintypes
 
         hwnd = int(window.winId())  # type: ignore[arg-type]
         dwmapi = ctypes.windll.LoadLibrary("dwmapi")  # type: ignore[attr-defined]
@@ -76,11 +73,14 @@ def _apply_mica(window: "QQuickWindow") -> str:
 # ── macOS — Vibrancy ─────────────────────────────────────────────────────────
 
 
-def _apply_vibrancy(window: "QQuickWindow") -> str:
+def _apply_vibrancy(window: QQuickWindow) -> str:
     """Attempt NSVisualEffectView Vibrancy on macOS using PyObjC."""
     try:
         import objc  # type: ignore[import-untyped]
-        from AppKit import NSView, NSVisualEffectView, NSVisualEffectBlendingMode  # type: ignore[import-untyped]
+        from AppKit import (  # type: ignore[import-untyped]
+            NSVisualEffectBlendingMode,
+            NSVisualEffectView,
+        )
 
         ns_window_ptr = int(window.winId())  # type: ignore[arg-type]
         # Wrap the raw pointer as an NSWindow
@@ -101,7 +101,7 @@ def _apply_vibrancy(window: "QQuickWindow") -> str:
 # ── Universal dark fallback ───────────────────────────────────────────────────
 
 
-def _apply_dark_fallback(window: "QQuickWindow") -> str:
+def _apply_dark_fallback(window: QQuickWindow) -> str:
     """Set semi-transparent background via Qt attributes (Linux / unsupported OS)."""
     window.setColor(Qt.transparent)  # type: ignore[arg-type]
     # The actual dark radial gradient is rendered by AmbilightGlow.qml

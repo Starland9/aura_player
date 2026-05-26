@@ -8,10 +8,9 @@ Wraps QQmlApplicationEngine to:
 
 from __future__ import annotations
 
-from PySide6.QtCore import QObject, QPoint, QSize, Slot
+from PySide6.QtCore import QObject, QPoint, QSize, Qt, Slot
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow
-from PySide6.QtCore import Qt
 
 from aura_player.ui.platform import apply_platform_effect
 

@@ -19,7 +19,6 @@ References:
 from __future__ import annotations
 
 import ctypes
-import sys
 from typing import Any
 
 import mpv
@@ -29,7 +28,6 @@ from PySide6.QtCore import (
     QTimer,
     Signal,
     Slot,
-    Qt,
 )
 from PySide6.QtGui import QOpenGLContext
 from PySide6.QtQml import QmlElement, qmlRegisterType
@@ -100,7 +98,7 @@ class MpvObject(QQuickFramebufferObject):
         qmlRegisterType(cls, "AuraPlayer.Core", 1, 0, "MpvObject")
 
     # ── QQuickFramebufferObject overrides ─────────────────────────────────────
-    def createRenderer(self) -> "MpvRenderer":  # type: ignore[override]
+    def createRenderer(self) -> MpvRenderer:  # type: ignore[override]
         return MpvRenderer(self._mpv)
 
     # ── Public slots (callable from QML) ─────────────────────────────────────

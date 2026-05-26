@@ -115,8 +115,6 @@ def _windows_set_refresh_rate(target_fps: float) -> bool:
         import ctypes
         import ctypes.wintypes as wintypes
 
-        DEVMODE_SIZE = 220
-
         class DEVMODEW(ctypes.Structure):
             _fields_ = [
                 ("dmDeviceName", ctypes.c_wchar * 32),
@@ -170,14 +168,9 @@ def _windows_set_refresh_rate(target_fps: float) -> bool:
 def _macos_set_refresh_rate(target_fps: float) -> bool:
     """Attempt to set the display refresh rate on macOS via Quartz."""
     try:
-        import ctypes
-
-        quartz = ctypes.cdll.LoadLibrary(
-            "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices"
-        )
-        # This is best-effort; full implementation requires CGDisplayCopyAllDisplayModes
-        # and is out of scope for the current alpha. Log intent and return False.
-        return False  # noqa: SIM103
+        # Best-effort: full implementation requires CGDisplayCopyAllDisplayModes
+        # and is out of scope for the current alpha.
+        return False
     except Exception:  # noqa: BLE001
         return False
 
