@@ -57,7 +57,7 @@ Window {
         anchors.fill: parent
         z: 3
         visible: false
-        currentPosition: mpv.position
+        currentPosition: mpv ? mpv.position : 0
     }
 
     // ── Controls HUD (auto-hiding) ───────────────────────────────────────────
@@ -66,17 +66,17 @@ Window {
         anchors.fill: parent
         z: 4
 
-        playerPaused: mpv.paused
-        playerPosition: mpv.position
-        playerDuration: mpv.duration
-        playerVolume: mpv.volume
+        playerPaused: mpv ? mpv.paused : true
+        playerPosition: mpv ? mpv.position : 0
+        playerDuration: mpv ? mpv.duration : 0
+        playerVolume: mpv ? mpv.volume : 100
 
         onPlayPauseRequested: mpv.togglePlayPause()
         onSeekRequested: (pos) => mpv.seek(pos)
         onVolumeChanged: (vol) => { mpv.volume = vol }
         onOpenFileRequested: fileDialog.open()
         onLyricsToggled: lyricsView.visible = !lyricsView.visible
-        onSubtitlesRequested: whisperBridge.transcribe(mpv.currentFile)
+        onSubtitlesRequested: { /* TODO: whisperBridge.transcribe(mpv.currentFile) */ }
     }
 
     // ── Drag to move window ──────────────────────────────────────────────────
