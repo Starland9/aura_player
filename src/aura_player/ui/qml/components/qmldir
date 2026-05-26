@@ -1,0 +1,6 @@
+module components
+
+ControlButton      1.0 ControlButton.qml
+ElasticSlider      1.0 ElasticSlider.qml
+PlayPauseButton    1.0 PlayPauseButton.qml
+WindowControlButton 1.0 WindowControlButton.qml

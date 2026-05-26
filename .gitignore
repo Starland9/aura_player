@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+*.whl
+
+# uv
+.venv/
+.uv/
+# Note: uv.lock IS committed (reproducible builds)
+
+# IDE
+.vscode/settings.json
+.idea/
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Qt / QML
+*.qmlc
+*.jsc
+
+# AI models (large binary files — download separately)
+*.onnx
+*.bin
+*.pt
+
+# Test outputs
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# PyInstaller
+*.spec
+dist/
+cahier_des_charges.md

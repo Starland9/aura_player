@@ -1,0 +1,74 @@
+[project]
+name = "aura-player"
+version = "0.1.0"
+description = "Premium open source media player — immersive, AI-powered, GPU-accelerated."
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.11"
+keywords = ["media-player", "audio", "video", "mpv", "pyside6", "ambilight", "whisper"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Multimedia :: Sound/Audio :: Players",
+    "Topic :: Multimedia :: Video :: Display",
+]
+dependencies = [
+    # UI
+    "PySide6>=6.7",
+    # Media engine
+    "python-mpv>=1.0.7",
+    # Image analysis (Ambilight)
+    "opencv-python-headless>=4.9",
+    "Pillow>=10.3",
+    # Audio BPM analysis (Crossfade)
+    "aubio>=0.4.9",
+    # AI — subtitle transcription
+    "faster-whisper>=1.0.3",
+    # AI — voice isolation inference
+    "onnxruntime>=1.18",
+    # Metadata (lyrics, album art)
+    "mutagen>=1.47",
+]
+
+[project.scripts]
+aura-player = "aura_player.main:main"
+
+[project.urls]
+Homepage = "https://github.com/landryr/aura-player"
+Repository = "https://github.com/landryr/aura-player"
+Issues = "https://github.com/landryr/aura-player/issues"
+Changelog = "https://github.com/landryr/aura-player/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.4",
+    "pytest>=8.2",
+    "pytest-qt>=4.4",
+    "pytest-mock>=3.14",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "N", "B", "C4", "SIM", "TCH"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["aura_player"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --tb=short"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aura_player"]
